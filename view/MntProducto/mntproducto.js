@@ -81,11 +81,52 @@ function guardaryeditar(e){
     });
 }
 
-function editar(pro_id){
-    console.log(pro_id);
+function editar(prod_id){
+
+    $.ajax({
+        url: "../../controller/producto.php?op=mostrar",
+        type: "POST",
+        data: { prod_id: prod_id },
+        dataType: "json",
+
+        success: function(data){
+
+            // Verificamos si hubo algún error
+            if (data.error) {
+                Swal.fire(
+                    'Error',
+                    data.error,
+                    'error'
+                );
+                return;
+            }
+
+            // Cargamos los datos del producto
+            $("#prod_id").val(data.prod_id);
+            $("#prod_nom").val(data.prod_nom);
+
+            // Se cambia el título del modal a "Editar Producto"
+            $("#mdltitulo").html("Editar Producto");
+
+            // Abrimos el modal
+            $("#modalmantenimiento").modal("show");
+        },
+
+        error: function(xhr){
+
+            console.log(xhr.responseText);
+
+            Swal.fire(
+                'Error',
+                'No se pudieron obtener los datos del producto.',
+                'error'
+            );
+        }
+    });
+
 }
 
-function eliminar(pro_id){
+function eliminar(prod_id){
     swal.fire({
         title: 'CRUD',
         text: "Desea Eliminar el Registro?",
@@ -97,7 +138,7 @@ function eliminar(pro_id){
     }).then((result) => {
         if (result.isConfirmed) {
 
-            $.post("../../controller/producto.php?op=eliminar",{pro_id:pro_id},function (data) {
+            $.post("../../controller/producto.php?op=eliminar",{prod_id:prod_id},function (data) {
 
                 
             $('#producto_data').DataTable().ajax.reload();	
@@ -112,9 +153,20 @@ function eliminar(pro_id){
     })
 }
 
-$(document).on("click","#btnNuevo", function(){
-    $('#mdltitulo').html('Nuevo Registro');
-    $('#modalmantenimiento').modal('show');
+$(document).on("click", "#btnNuevo", function(){
+
+    // Limpiamos el formulario
+    $("#producto_form")[0].reset();
+
+    // Limpiamos el ID para indicar que es un registro nuevo
+    $("#prod_id").val("");
+
+    // Cambiamos el título
+    $("#mdltitulo").html("Nuevo Registro");
+
+    // Abrimos el modal
+    $("#modalmantenimiento").modal("show");
+
 });
 
 init();

@@ -1,120 +1,321 @@
+
 var tabla;
 
-function init(){
-    $("#producto_form").on("submit",function(e){
-        guardaryeditar(e);	
-    });
-}
+    $(document).ready(function () {
 
-$(document).ready(function(){ 
-    tabla=$('#usuario_data').dataTable({
-		"aProcessing": true,//Activamos el procesamiento del datatables
-	    "aServerSide": true,//Paginación y filtrado realizados por el servidor
-	    dom: 'Bfrtip',//Definimos los elementos del control de tabla
-	    buttons: [
-		            'copyHtml5',
-		            'excelHtml5',
-		            'csvHtml5',
-		            'pdf'
-		        ],
-        "ajax":{
-            url: '../../controller/usuario.php?op=listar',
-            type : "get",
-            dataType : "json",
-            error: function(e){
-                console.log(e.responseText);	
-            }
-        },
-		"bDestroy": true,
-		"responsive": true,
-		"bInfo":true,
-		"iDisplayLength": 10,//Por cada 10 registros hace una paginación
-	    "order": [[ 0, "asc" ]],//Ordenar (columna,orden)
-	    "language": {
-            "sProcessing":     "Procesando...",
-            "sLengthMenu":     "Mostrar _MENU_ registros",
-            "sZeroRecords":    "No se encontraron resultados",
-            "sEmptyTable":     "Ningún dato disponible en esta tabla",
-            "sInfo":           "Mostrando un total de _TOTAL_ registros",
-            "sInfoEmpty":      "Mostrando un total de 0 registros",
-            "sInfoFiltered":   "(filtrado de un total de _MAX_ registros)",
-            "sInfoPostFix":    "",
-            "sSearch":         "Buscar:",
-            "sUrl":            "",
-            "sInfoThousands":  ",",
-            "sLoadingRecords": "Cargando...",
-            "oPaginate": {
-                "sFirst":    "Primero",
-                "sLast":     "Último",
-                "sNext":     "Siguiente",
-                "sPrevious": "Anterior"
+        // Conectar formulario
+        $("#usuario_form").on("submit", function (e) {
+            guardaryeditar(e);
+        });
+
+
+        //Listar los usuarios
+        tabla = $("#usuario_data").DataTable({
+
+            processing: true,
+            serverSide: false,
+
+            ajax: {
+                url: "../../controller/usuario.php?op=listar",
+                type: "GET",
+                dataType: "json",
+                dataSrc: "aaData",
+
+                error: function (xhr) {
+                    console.error(
+                        "Error al listar usuarios:",
+                        xhr.responseText
+                    );
+                }
             },
-            "oAria": {
-                "sSortAscending":  ": Activar para ordenar la columna de manera ascendente",
-                "sSortDescending": ": Activar para ordenar la columna de manera descendente"
-            }
-		}
-	}).DataTable();
-});
 
-function guardaryeditar(e){
-    e.preventDefault();
-    var formData = new FormData($("#usuario_form")[0]);
-    $.ajax({
-        url: "../../controller/usuario.php?op=guardaryeditar",
-        type: "POST",
-        data: formData,
-        contentType: false,
-        processData: false,
-        success: function(datos){
+            destroy: true,
+            responsive: true,
+            info: true,
+            pageLength: 10,
+            dom : "frtip",
+            order: [[0, "asc"]],
 
-            $('#usuario_form')[0].reset();
-            $("#modalmantenimiento").modal('hide');
-            $('#usuario_data').DataTable().ajax.reload();
-
-            swal.fire(
-                'Registro!',
-                'El registro se guardó correctamente.',
-                'success'
-            )
-        }
-    });
-}
-
-function editar(us_id){
-    console.log(us_id);
-}
-
-function eliminar(us_id){
-    swal.fire({
-        title: 'CRUD',
-        text: "Desea Eliminar el Registro?",
-        icon: 'error',
-        showCancelButton: true,
-        confirmButtonText: 'Si',
-        cancelButtonText: 'No',
-        reverseButtons: true
-    }).then((result) => {
-        if (result.isConfirmed) {
-
-            $.post("../../controller/usuario.php?op=eliminar",{us_id:us_id},function (data) {
-
+            language: {
+                sProcessing: "Procesando...",
                 
-            $('#usuario_data').DataTable().ajax.reload();	
+                sZeroRecords: "No se encontraron resultados",
+                sEmptyTable: "Ningún dato disponible en esta tabla",
+                sInfo: "Mostrando un total de _TOTAL_ registros",
+                sInfoEmpty: "Mostrando un total de 0 registros",
+                sInfoFiltered: "(filtrado de un total de _MAX_ registros)",
+                sSearch: "Buscar:",
+                sLoadingRecords: "Cargando...",
 
-            swal.fire(
-                'Eliminado!',
-                'El registro se elimino correctamente.',
-                'success'
-            )
-            });
-        }
-    })
-}
+                oPaginate: {
+                    sFirst: "Primero",
+                    sLast: "Último",
+                    sNext: "Siguiente",
+                    sPrevious: "Anterior"
+                }
+            }
 
-$(document).on("click","#btnNuevo", function(){
-    $('#mdltitulo').html('Nuevo Registro');
-    $('#modalmantenimiento').modal('show');
-});
+        });
 
-init();
+    });
+
+
+    //Registrar y editar usuario
+    function guardaryeditar(e) {
+
+        e.preventDefault();
+
+        var formData = new FormData(
+            $("#usuario_form")[0]
+        );
+
+        $.ajax({
+
+            url: "../../controller/usuario.php?op=guardaryeditar",
+            type: "POST",
+            data: formData,
+
+            contentType: false,
+            processData: false,
+            dataType: "json",
+
+            success: function (datos) {
+
+                if (datos.status === "success") {
+
+                    // Limpiar formulario
+                    $("#usuario_form")[0].reset();
+
+                    // Cerrar modal
+                    $("#modalmantenimiento").modal("hide");
+
+                    // Actualizar listado
+                    tabla.ajax.reload(null, false);
+
+                    Swal.fire(
+                        "Correcto",
+                        datos.message,
+                        "success"
+                    );
+
+                } else {
+
+                    Swal.fire(
+                        "Atención",
+                        datos.message,
+                        "warning"
+                    );
+
+                }
+
+            },
+
+            error: function (xhr, status, error) {
+
+                console.error("Estado:", status);
+                console.error("Error:", error);
+                console.error("Respuesta PHP:", xhr.responseText);
+
+                Swal.fire(
+                    "Error",
+                    "Ocurrió un problema al guardar el usuario.",
+                    "error"
+                );
+
+            }
+
+        });
+
+    }
+
+
+    //Editar usuario
+    function editar(usu_id) {
+
+        $.ajax({
+
+            url: "../../controller/usuario.php?op=mostrar",
+            type: "POST",
+
+            data: {
+                usu_id: usu_id
+            },
+
+            dataType: "json",
+
+            success: function (datos) {
+
+                // Verificar si existe el usuario
+                if (datos.status === "error" || !datos.usu_id) {
+
+                    Swal.fire(
+                        "Atención",
+                        datos.message || "No se encontró el usuario.",
+                        "warning"
+                    );
+
+                    return;
+                }
+
+                // Cargar datos personales
+                $("#usu_id").val(datos.usu_id);
+                $("#usu_nom").val(datos.usu_nom);
+                $("#usu_ci").val(datos.usu_ci);
+                $("#usu_sesion").val(datos.usu_sesion);
+
+                // Mostrar contraseña actual
+                $("#grupo_clave_actual").removeClass("d-none");
+
+                // Contraseña actual obligatoria
+                $("#usu_clave_actual")
+                    .val("")
+                    .prop("required", true);
+
+                // Nueva contraseña opcional
+                $("#usu_clave")
+                    .val("")
+                    .prop("required", false)
+                    .attr(
+                        "placeholder",
+                        "Dejar vacío para conservar la contraseña"
+                    );
+
+                // Cambiar título
+                $("#mdltitulo").text("Editar Usuario");
+
+                // Abrir modal
+                $("#modalmantenimiento").modal("show");
+
+            },
+
+            error: function (xhr) {
+
+                console.error(
+                    "Error al consultar usuario:",
+                    xhr.responseText
+                );
+
+                Swal.fire(
+                    "Error",
+                    "No se pudieron obtener los datos del usuario.",
+                    "error"
+                );
+
+            }
+
+        });
+
+    }
+
+
+    //Eliminar usuario de forma lógica
+    function eliminar(usu_id) {
+
+        Swal.fire({
+
+            title: "¿Está seguro?",
+            text: "El usuario será eliminado lógicamente del sistema.",
+            icon: "warning",
+
+            showCancelButton: true,
+            confirmButtonText: "Sí, eliminar",
+            cancelButtonText: "Cancelar",
+            reverseButtons: true
+
+        }).then((result) => {
+
+            if (result.isConfirmed) {
+
+                $.ajax({
+
+                    url: "../../controller/usuario.php?op=eliminar",
+                    type: "POST",
+
+                    data: {
+                        usu_id: usu_id
+                    },
+
+                    dataType: "json",
+
+                    success: function (datos) {
+
+                        if (datos.status === "success") {
+
+                            // Actualizar tabla
+                            tabla.ajax.reload(null, false);
+
+                            Swal.fire(
+                                "Eliminado",
+                                datos.message,
+                                "success"
+                            );
+
+                        } else {
+
+                            Swal.fire(
+                                "Atención",
+                                datos.message,
+                                "warning"
+                            );
+
+                        }
+
+                    },
+
+                    error: function (xhr) {
+
+                        console.error(
+                            "Error al eliminar:",
+                            xhr.responseText
+                        );
+
+                        Swal.fire(
+                            "Error",
+                            "No se pudo completar la eliminación.",
+                            "error"
+                        );
+
+                    }
+
+                });
+
+            }
+
+        });
+
+    }
+
+
+    //Nuevo registro
+    $(document).on("click", "#btnNuevo", function () {
+
+        // Limpiar formulario
+        $("#usuario_form")[0].reset();
+
+        // Limpiar identificador
+        $("#usu_id").val("");
+
+        // Ocultar contraseña actual
+        $("#grupo_clave_actual").addClass("d-none");
+
+        // La contraseña actual no es necesaria al registrar
+        $("#usu_clave_actual")
+            .val("")
+            .prop("required", false);
+
+        // La nueva contraseña es obligatoria al registrar
+        $("#usu_clave")
+            .val("")
+            .prop("required", true)
+            .attr(
+                "placeholder",
+                "Ingrese la contraseña"
+            );
+
+        // Cambiar título
+        $("#mdltitulo").text("Nuevo Registro");
+
+        // Abrir modal
+        $("#modalmantenimiento").modal("show");
+
+    });

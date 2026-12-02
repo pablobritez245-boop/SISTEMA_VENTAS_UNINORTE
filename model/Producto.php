@@ -28,7 +28,7 @@ class Producto extends Conectar
     }
 
     // Obtiene un producto específico mediante su ID
-    public function get_producto_x_id($pro_id)
+    public function get_producto_x_id($prod_id)
     {
         // Establece la conexión con la base de datos
         $conectar = parent::conexion();
@@ -37,13 +37,13 @@ class Producto extends Conectar
         parent::set_names();
 
         // Consulta SQL utilizando un parámetro
-        $sql = "SELECT * FROM tm_producto WHERE pro_id = ?";
+        $sql = "SELECT * FROM tm_producto WHERE prod_id = ?";
 
         // Prepara la consulta
         $sql = $conectar->prepare($sql);
 
         // Asigna el ID recibido al parámetro de la consulta
-        $sql->bindValue(1, $pro_id);
+        $sql->bindValue(1, $prod_id);
 
         // Ejecuta la consulta
         $sql->execute();
@@ -55,7 +55,7 @@ class Producto extends Conectar
     }
 
     // Elimina un producto según su ID
-    public function delete_product($pro_id)
+    public function delete_product($prod_id)
     {
         // Establece la conexión con la base de datos
         $conectar = parent::conexion();
@@ -69,13 +69,13 @@ class Producto extends Conectar
                     est = 0,
                     fech_elim = now()
                 WHERE
-                    pro_id = ?";
+                    prod_id = ?";
 
         // Prepara la consulta
         $sql = $conectar->prepare($sql);
 
         // Asigna el ID del producto al parámetro
-        $sql->bindValue(1, $pro_id);
+        $sql->bindValue(1, $prod_id);
 
         // Ejecuta la consulta
         $sql->execute();
@@ -88,7 +88,7 @@ class Producto extends Conectar
 
 
     // Inserta un nuevo producto
-    public function insert_product($pro_nom)
+    public function insert_product($prod_nom)
     {
         // Establece la conexión con la base de datos
         $conectar = parent::conexion();
@@ -98,14 +98,14 @@ class Producto extends Conectar
 
         // Consulta SQL para insertar un producto
         $sql = "INSERT INTO tm_producto
-                (pro_id, pro_nom, fech_crea, fech_modi, fech_elim, est)
+                (prod_id, prod_nom, fech_crea, fech_modi, fech_elim, est)
                 VALUES (NULL, ?, now(), NULL, NULL, 1)";
 
         // Prepara la consulta
         $sql = $conectar->prepare($sql);
 
         // Asigna el nombre del producto al parámetro
-        $sql->bindValue(1, $pro_nom);
+        $sql->bindValue(1, $prod_nom);
 
         // Ejecuta la consulta
         $sql->execute();
@@ -116,20 +116,68 @@ class Producto extends Conectar
         return $resultado;
     }
 
-    public function update_product($pro_id, $pro_nom)
+    // Actualiza el nombre de un producto existente
+    public function update_product($prod_id, $prod_nom)
     {
+        // Establece la conexión con la base de datos
         $conectar = parent::conexion();
+
+        // Configura la codificación de caracteres
         parent::set_names();
-        $sql = "UPDATE tb_producto
-            SET
-                pro_nom=?,
-                fech_modi=now()
-            WHERE
-                pro_id = ?;";
+
+        // Consulta SQL para actualizar el producto
+        $sql = "UPDATE tm_producto
+                SET
+                    prod_nom = ?,
+                    fech_modi = NOW()
+                WHERE
+                    prod_id = ?
+                    AND est = 1";
+
+        // Prepara la consulta
         $sql = $conectar->prepare($sql);
-        $sql->bindValue(1, $pro_nom);
-        $sql->bindValue(2, $pro_id);
-        $sql->execute();
-        return $resultado = $sql->fetchAll();
+
+        // Asigna los valores
+        $sql->bindValue(1, $prod_nom, PDO::PARAM_STR);
+        $sql->bindValue(2, $prod_id, PDO::PARAM_INT);
+
+        // Ejecuta la actualización
+        return $sql->execute();
     }
+
+    
+    // Las estadisticas de productos para nuestro dashboard 
+   
+    public function get_estadisticas_productos()
+    {
+        // Conexión a la base de datos
+        $conectar = parent::conexion();
+
+        // Configurar codificación
+        parent::set_names();
+
+        // Consulta de estadísticas
+        $sql = "SELECT
+                    COUNT(*) AS total_productos,
+
+                    COALESCE(
+                        SUM(CASE WHEN est = 1 THEN 1 ELSE 0 END), 0
+                    ) AS productos_activos,
+
+                    COALESCE(
+                        SUM(CASE WHEN est = 0 THEN 1 ELSE 0 END), 0
+                    ) AS productos_inactivos
+
+                FROM tm_producto";
+
+        // Preparar consulta
+        $consulta = $conectar->prepare($sql);
+
+        // Ejecutar consulta
+        $consulta->execute();
+
+        // Retornar resultados
+        return $consulta->fetch(PDO::FETCH_ASSOC);
+    }
+
 }

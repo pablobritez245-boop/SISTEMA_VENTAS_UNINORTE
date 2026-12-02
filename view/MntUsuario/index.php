@@ -1,3 +1,24 @@
+<?php
+
+// Iniciar sesión
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Verificar autenticación
+if (
+    empty($_SESSION["autenticado"]) ||
+    empty($_SESSION["usu_id"])
+) {
+
+    header("Cache-Control: no-store, no-cache, must-revalidate");
+    header("Pragma: no-cache");
+
+    header("Location: ../login/index.php");
+    exit;
+}
+
+?>
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -49,7 +70,7 @@
       <label class="sidebar-label pd-x-15 mg-t-20">Navegación</label>
       <div class="br-sideleft-menu">
         
-        <a href="../../index.php" class="br-menu-link">
+        <a href="../HOME/index.php" class="br-menu-link">
           <div class="br-menu-item">
             <i class="menu-item-icon icon ion-ios-home-outline tx-22"></i>
             <span class="menu-item-label">Dashboard</span>
@@ -68,10 +89,10 @@
         <!-- br-menu-link -->
         <ul class="br-menu-sub nav flex-column">
             <li class="nav-item">
-                <a href="#" class="nav-link">Usuario</a>
+                <a href="index.php" class="nav-link" ><i class="fa fa-user mg-r-8"></i>Usuario</a>
             </li>
              <li class="nav-item">
-                <a href="../MntProducto/index.php" class="nav-link">Producto</a>
+                <a href="../MntProducto/index.php" class="nav-link"><i class="fa fa-cube mg-r-8"></i>Producto</a>
             </li>
         </ul>
 
@@ -133,163 +154,72 @@
           </span>
         </div><!-- input-group -->
       </div><!-- br-header-left -->
+      
       <div class="br-header-right">
-        <nav class="nav">
-          <div class="dropdown">
-            <a href="" class="nav-link pd-x-7 pos-relative" data-toggle="dropdown">
-              <i class="icon ion-ios-email-outline tx-24"></i>
-              <!-- start: if statement -->
-              <span class="square-8 bg-danger pos-absolute t-15 r-0 rounded-circle"></span>
-              <!-- end: if statement -->
-            </a>
-            <div class="dropdown-menu dropdown-menu-header wd-300 pd-0-force">
-              <div class="d-flex align-items-center justify-content-between pd-y-10 pd-x-20 bd-b bd-gray-200">
-                <label class="tx-12 tx-info tx-uppercase tx-semibold tx-spacing-2 mg-b-0">Messages</label>
-                <a href="" class="tx-11">+ Add New Message</a>
-              </div><!-- d-flex -->
 
-              <div class="media-list">
-                <!-- loop starts here -->
-                <a href="" class="media-list-link">
-                  <div class="media pd-x-20 pd-y-15">
-                    <img src="http://via.placeholder.com/280x280" class="wd-40 rounded-circle" alt="">
-                    <div class="media-body">
-                      <div class="d-flex align-items-center justify-content-between mg-b-5">
-                        <p class="mg-b-0 tx-medium tx-gray-800 tx-14">Donna Seay</p>
-                        <span class="tx-11 tx-gray-500">2 minutes ago</span>
-                      </div><!-- d-flex -->
-                      <p class="tx-12 mg-b-0">A wonderful serenity has taken possession of my entire soul, like these sweet mornings of spring.</p>
-                    </div>
-                  </div><!-- media -->
-                </a>
-                <!-- loop ends here -->
-                <a href="" class="media-list-link read">
-                  <div class="media pd-x-20 pd-y-15">
-                    <img src="http://via.placeholder.com/280x280" class="wd-40 rounded-circle" alt="">
-                    <div class="media-body">
-                      <div class="d-flex align-items-center justify-content-between mg-b-5">
-                        <p class="mg-b-0 tx-medium tx-gray-800 tx-14">Samantha Francis</p>
-                        <span class="tx-11 tx-gray-500">3 hours ago</span>
-                      </div><!-- d-flex -->
-                      <p class="tx-12 mg-b-0">My entire soul, like these sweet mornings of spring.</p>
-                    </div>
-                  </div><!-- media -->
-                </a>
-                <a href="" class="media-list-link read">
-                  <div class="media pd-x-20 pd-y-15">
-                    <img src="http://via.placeholder.com/280x280" class="wd-40 rounded-circle" alt="">
-                    <div class="media-body">
-                      <div class="d-flex align-items-center justify-content-between mg-b-5">
-                        <p class="mg-b-0 tx-medium tx-gray-800 tx-14">Robert Walker</p>
-                        <span class="tx-11 tx-gray-500">5 hours ago</span>
-                      </div><!-- d-flex -->
-                      <p class="tx-12 mg-b-0">I should be incapable of drawing a single stroke at the present moment...</p>
-                    </div>
-                  </div><!-- media -->
-                </a>
-                <a href="" class="media-list-link read">
-                  <div class="media pd-x-20 pd-y-15">
-                    <img src="http://via.placeholder.com/280x280" class="wd-40 rounded-circle" alt="">
-                    <div class="media-body">
-                      <div class="d-flex align-items-center justify-content-between mg-b-5">
-                        <p class="mg-b-0 tx-medium tx-gray-800 tx-14">Larry Smith</p>
-                        <span class="tx-11 tx-gray-500">Yesterday</span>
-                      </div><!-- d-flex -->
-                      <p class="tx-12 mg-b-0">When, while the lovely valley teems with vapour around me, and the meridian sun strikes...</p>
-                    </div>
-                  </div><!-- media -->
-                </a>
-                <div class="pd-y-10 tx-center bd-t">
-                  <a href="" class="tx-12"><i class="fa fa-angle-down mg-r-5"></i> Show All Messages</a>
-                </div>
-              </div><!-- media-list -->
-            </div><!-- dropdown-menu -->
-          </div><!-- dropdown -->
-          <div class="dropdown">
-            <a href="" class="nav-link pd-x-7 pos-relative" data-toggle="dropdown">
-              <i class="icon ion-ios-bell-outline tx-24"></i>
-              <!-- start: if statement -->
-              <span class="square-8 bg-danger pos-absolute t-15 r-5 rounded-circle"></span>
-              <!-- end: if statement -->
-            </a>
-            <div class="dropdown-menu dropdown-menu-header wd-300 pd-0-force">
-              <div class="d-flex align-items-center justify-content-between pd-y-10 pd-x-20 bd-b bd-gray-200">
-                <label class="tx-12 tx-info tx-uppercase tx-semibold tx-spacing-2 mg-b-0">Notifications</label>
-                <a href="" class="tx-11">Mark All as Read</a>
-              </div><!-- d-flex -->
+          <nav class="nav align-items-center">
 
-              <div class="media-list">
-                <!-- loop starts here -->
-                <a href="" class="media-list-link read">
-                  <div class="media pd-x-20 pd-y-15">
-                    <img src="http://via.placeholder.com/280x280" class="wd-40 rounded-circle" alt="">
-                    <div class="media-body">
-                      <p class="tx-13 mg-b-0 tx-gray-700"><strong class="tx-medium tx-gray-800">Suzzeth Bungaos</strong> tagged you and 18 others in a post.</p>
-                      <span class="tx-12">October 03, 2017 8:45am</span>
-                    </div>
-                  </div><!-- media -->
-                </a>
-                <!-- loop ends here -->
-                <a href="" class="media-list-link read">
-                  <div class="media pd-x-20 pd-y-15">
-                    <img src="http://via.placeholder.com/280x280" class="wd-40 rounded-circle" alt="">
-                    <div class="media-body">
-                      <p class="tx-13 mg-b-0 tx-gray-700"><strong class="tx-medium tx-gray-800">Mellisa Brown</strong> appreciated your work <strong class="tx-medium tx-gray-800">The Social Network</strong></p>
-                      <span class="tx-12">October 02, 2017 12:44am</span>
-                    </div>
-                  </div><!-- media -->
-                </a>
-                <a href="" class="media-list-link read">
-                  <div class="media pd-x-20 pd-y-15">
-                    <img src="http://via.placeholder.com/280x280" class="wd-40 rounded-circle" alt="">
-                    <div class="media-body">
-                      <p class="tx-13 mg-b-0 tx-gray-700">20+ new items added are for sale in your <strong class="tx-medium tx-gray-800">Sale Group</strong></p>
-                      <span class="tx-12">October 01, 2017 10:20pm</span>
-                    </div>
-                  </div><!-- media -->
-                </a>
-                <a href="" class="media-list-link read">
-                  <div class="media pd-x-20 pd-y-15">
-                    <img src="http://via.placeholder.com/280x280" class="wd-40 rounded-circle" alt="">
-                    <div class="media-body">
-                      <p class="tx-13 mg-b-0 tx-gray-700"><strong class="tx-medium tx-gray-800">Julius Erving</strong> wants to connect with you on your conversation with <strong class="tx-medium tx-gray-800">Ronnie Mara</strong></p>
-                      <span class="tx-12">October 01, 2017 6:08pm</span>
-                    </div>
-                  </div><!-- media -->
-                </a>
-                <div class="pd-y-10 tx-center bd-t">
-                  <a href="" class="tx-12"><i class="fa fa-angle-down mg-r-5"></i> Show All Notifications</a>
-                </div>
-              </div><!-- media-list -->
-            </div><!-- dropdown-menu -->
-          </div><!-- dropdown -->
-          <div class="dropdown">
-            <a href="" class="nav-link nav-link-profile" data-toggle="dropdown">
-              <span class="logged-name hidden-md-down">Katherine</span>
-              <img src="http://via.placeholder.com/64x64" class="wd-32 rounded-circle" alt="">
-              <span class="square-10 bg-success"></span>
-            </a>
-            <div class="dropdown-menu dropdown-menu-header wd-200">
-              <ul class="list-unstyled user-profile-nav">
-                <li><a href=""><i class="icon ion-ios-person"></i> Edit Profile</a></li>
-                <li><a href=""><i class="icon ion-ios-gear"></i> Settings</a></li>
-                <li><a href=""><i class="icon ion-ios-download"></i> Downloads</a></li>
-                <li><a href=""><i class="icon ion-ios-star"></i> Favorites</a></li>
-                <li><a href=""><i class="icon ion-ios-folder"></i> Collections</a></li>
-                <li><a href=""><i class="icon ion-power"></i> Sign Out</a></li>
-              </ul>
-            </div><!-- dropdown-menu -->
-          </div><!-- dropdown -->
-        </nav>
-        <div class="navicon-right">
-          <a id="btnRightMenu" href="" class="pos-relative">
-            <i class="icon ion-ios-chatboxes-outline"></i>
-            <!-- start: if statement -->
-            <span class="square-8 bg-danger pos-absolute t-10 r--5 rounded-circle"></span>
-            <!-- end: if statement -->
-          </a>
-        </div><!-- navicon-right -->
+              <!-- MENSAJES SIN NOTIFICACIONES -->
+              <div class="dropdown">
+
+                  <a
+                      href="#"
+                      class="nav-link pd-x-7"
+                      data-toggle="dropdown"
+                      aria-label="Mensajes">
+
+                      <i class="icon ion-ios-email-outline tx-24"></i>
+
+                  </a>
+
+                  <div class="dropdown-menu dropdown-menu-header wd-250 pd-0-force">
+
+                      <div class="pd-y-10 pd-x-20 bd-b bd-gray-200">
+
+                          <label class="tx-12 tx-info tx-uppercase tx-semibold mg-b-0">
+                              Mensajes
+                          </label>
+
+                      </div>
+
+                      <div class="pd-20 tx-center">
+
+                          <i class="icon ion-ios-email-outline tx-30 tx-gray-400"></i>
+
+                          <p class="tx-13 tx-gray-500 mg-t-10 mg-b-0">
+                              No hay mensajes nuevos.
+                          </p>
+
+                      </div>
+
+                  </div>
+
+              </div>
+
+
+              <!-- USUARIO AUTENTICADO -->
+              <div class="nav-link nav-link-profile d-flex align-items-center">
+
+                  <i class="icon ion-ios-person tx-22 mg-r-5"></i>
+
+                  <span class="logged-name hidden-md-down">
+
+                      <?php
+                      echo htmlspecialchars(
+                          $_SESSION["usu_nom"] ?? "Usuario",
+                          ENT_QUOTES,
+                          "UTF-8"
+                      );
+                      ?>
+
+                  </span>
+
+              </div>
+
+          </nav>
+
       </div><!-- br-header-right -->
+
     </div><!-- br-header -->
     <!-- ########## END: HEAD PANEL ########## -->
 
@@ -710,35 +640,32 @@
         <div class="br-section-wrapper">
           <h6 class="tx-gray-800 tx-uppercase tx-bold tx-14 mg-b-10">Mantenimiento de Usuarios</h6>
 
-              <button id="btnNuevo" class="btn btn-indigo disabled btn-block mg-b-10">Nuevo Registro</button>
+              <button id="btnNuevo" type="button"
+                  class="btn btn-indigo btn-block mg-b-10">
+                  Nuevo Registro
+              </button>
             
 
           <div class="table-wrapper">
+
             <table id="usuario_data" class="table display responsive nowrap">
+
               <thead>
-                <tr>
-                  <th class="wd-15p">Nombre</th>
-                  <th class="wd-15p">Apellido</th>
-                  <th class="wd-20p">Acción</th>
-                  <th class="wd-20p">Acción</th>
-                </tr>
-              </thead>
-              
-              <tbody>
-                <!-- <tr>
-                  <td>Pablo Britez</td>
-                  <td><button type="button" class="btn btn-outline-primary btn-icon"> <div class="fa fa-edit"></div> </button></td>
-                  <td><button type="button" class="btn btn-outline-danger btn-icon"> <div class="fa fa-trash"></div> </button></td>
-                </tr>
-                <tr>
-                  <td>María González</td>
-                  <td><button type="button" class="btn btn-outline-primary btn-icon"> <div class="fa fa-edit"></div> </button></td>
-                  <td><button type="button" class="btn btn-outline-danger btn-icon"> <div class="fa fa-trash"></div> </button></td>
-                </tr>-->
-              </tbody> 
+                  <tr>
+                          <th class="wd-15p">Nombre y Apellido</th>
+                          <th class="wd-15p">Cédula</th>
+                          <th class="wd-20p">Usuario</th>
+                          <th class="wd-20p">Editar</th>
+                          <th class="wd-20p">Eliminar</th>
+                  </tr>
+                  </thead>
+
+                  <tbody>
+                  </tbody>
 
             </table>
-          </div><!-- table-wrapper -->
+
+          </div>
         </div><!-- br-pagebody -->
       </div>
 
@@ -760,8 +687,9 @@
     <script src="../../public/lib/datatables-responsive/dataTables.responsive.js"></script>
 
     <script src="../../public/js/bracket.js"></script>
+
     <script src="mntusuario.js"></script>
-    
+
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@10"></script>
 
      <!-- <script>
